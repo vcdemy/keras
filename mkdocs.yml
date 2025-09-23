@@ -32,7 +32,6 @@ nav:
   - transfer_learning.md
   - reinforcement_learning.md
   - advanced.md
-  - about.md
 
 markdown_extensions:
   - pymdownx.highlight:

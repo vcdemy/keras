@@ -86,3 +86,32 @@ th, td {
 [data-md-color-scheme="slate"] .md-typeset__table tr:nth-child(2n) {
     background-color: hsla(var(--md-hue),25%,25%,1)
 } */
+
+/* 隱藏 Nav Bar 的 title */
+.md-nav__title {
+    display: none;
+}
+
+/* 設定 md-main__inner 的 margin 和 padding 為 0 */
+.md-main__inner.md-grid {
+    margin-top: 0 !important;
+    /* padding: 0 !important; */
+}
+
+/* 修正 inline <code> 裡面的 css，凸顯他的顯示 */
+.md-typeset code:not(pre code) {
+    /* font-family: "Courier New", Consolas, monospace; 改字體 */
+    font-family: "JetBrains Mono", "Source Code Pro", Consolas, Menlo, monospace;
+    font-size: 1em;   
+    color: red;
+    background-color: #f0f0f0;  /* 底色淡粉紅 (可選) */
+    /* font-weight: bold;      */
+    padding: 0.1em 0.25em; /* 讓字不會太擠 */
+    border-radius: 3px;    /* 圓角 */
+}
+
+/* 讓 admonition 裡的文字恢復正常字體大小 */
+.md-typeset .admonition,
+.md-typeset details {
+  font-size: 1em;  /* 預設正文大小 */
+}
