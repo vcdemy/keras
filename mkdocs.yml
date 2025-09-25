@@ -74,6 +74,9 @@ plugins:
 extra:
   generator: false  # 這一行是要去除 mkdocs-material 在 footer 的 credit
   homepage: https://www.vcdemy.com
+  analytics:
+    provider: google
+    property: G-6LFHHEW778
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/vcdemy
