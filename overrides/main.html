@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% block analytics %}
+<!-- Cookie 同意設定，必須在 GA 之前 -->
+<script src="https://www.vcdemy.com/consent.js"></script>
+{{ super() }}
+{% endblock %}
+
 {% block extrahead %}
 <!-- Google Adsense -->
 <meta name="google-adsense-account" content="ca-pub-3914607163427066">
