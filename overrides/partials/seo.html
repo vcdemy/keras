@@ -1,0 +1,70 @@
+{#- SEO：description、Open Graph、Twitter Card、JSON-LD。頁面 front matter 的 description 優先，
+    否則取內文第一段；首頁用 zensical.toml 的 [project.extra] description。 -#}
+{% if page and page.canonical_url %}
+  {% set site_home = ((config.site_url | d("https://vcdemy.com", true)) | trim("/")) ~ "/" %}
+  {% set is_home = page.url == "" %}
+  {% set meta = page.meta or {} %}
+  {% set page_title = (meta.title or page.title or config.site_name) | striptags | trim %}
+  {% set has_own_desc = meta.description is defined and meta.description %}
+  {% set ns = namespace(desc="") %}
+  {% if has_own_desc %}
+    {% set ns.desc = meta.description %}
+  {% elif is_home and config.extra.description %}
+    {% set ns.desc = config.extra.description %}
+  {% else %}
+    {% set body = (page.content | d("", true)) | split("</h1>") | list | last %}
+    {% for chunk in (body | d("", true)) | split("<p>") | list %}
+      {% if not ns.desc and loop.index > 1 %}
+        {% set text = chunk | split("</p>") | list | first | striptags | replace("\n", " ") | trim %}
+        {% if (text | length) >= 20 %}{% set ns.desc = text %}{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if not ns.desc %}
+      {% set ns.desc = config.extra.description | d(config.site_name, true) %}
+    {% endif %}
+  {% endif %}
+  {% set desc = ns.desc %}
+  {% if not has_own_desc and (desc | length) > 120 %}
+    {% set cut = desc[:120] %}
+    {% set parts = cut | split("。") | list %}
+    {% if (parts | length) > 1 and ((parts[:-1] | join("。")) | length) >= 40 %}
+      {% set desc = (parts[:-1] | join("。")) ~ "。" %}
+    {% else %}
+      {% set desc = cut ~ "…" %}
+    {% endif %}
+  {% endif %}
+  {#- 與 [project.plugins.social] 的卡片輸出路徑對齊（assets/images/social/<頁面路徑>.png，
+      首頁為 index.png）。og:image／twitter:image／twitter:card／twitter:title 由 social 外掛
+      自動輸出，這裡不要重複加，只有外掛沒處理到的 JSON-LD image 欄位要用這個值。 -#}
+  {% set social_slug = (page.url | d("", true)) | trim("/") %}
+  {% set auto_image = site_home ~ "assets/images/social/" ~ (social_slug if social_slug else "index") ~ ".png" %}
+  {% set image = config.extra.og_image | d(auto_image, true) %}
+  {% set publisher = {"@type": "Organization", "name": "唯客學院", "url": "https://vcdemy.com/"} %}
+
+  {% if not has_own_desc %}
+    <meta name="description" content="{{ desc | e }}">
+  {% endif %}
+  <meta property="og:type" content="{{ 'website' if is_home else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ page_title | e }}">
+  <meta property="og:description" content="{{ desc | e }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:description" content="{{ desc | e }}">
+  {% if meta.date_modified is defined and meta.date_modified %}
+    <meta property="article:modified_time" content="{{ meta.date_modified }}">
+  {% endif %}
+
+  {% if is_home %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":{{ config.site_name | tojson }},"url":{{ site_home | tojson }},"description":{{ desc | tojson }},"inLanguage":"zh-Hant","image":{{ image | tojson }},"publisher":{{ publisher | tojson }}}
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":{{ page_title | tojson }},"description":{{ desc | tojson }},"url":{{ page.canonical_url | tojson }},"mainEntityOfPage":{{ page.canonical_url | tojson }},"inLanguage":"zh-Hant","image":{{ image | tojson }},"author":{{ publisher | tojson }},"publisher":{{ publisher | tojson }},"isPartOf":{"@type":"WebSite","name":{{ config.site_name | tojson }},"url":{{ site_home | tojson }}}{% if meta.date_created is defined and meta.date_created %},"datePublished":{{ meta.date_created | string | tojson }}{% endif %}{% if meta.date_modified is defined and meta.date_modified %},"dateModified":{{ meta.date_modified | string | tojson }}{% endif %}}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":{{ config.site_name | tojson }},"item":{{ site_home | tojson }}}{% set anc = (page.ancestors | d([], true)) | list | reverse | list %}{% for a in anc %}{% set first_child = a.children | d([]) | list | first %},{"@type":"ListItem","position":{{ loop.index + 1 }},"name":{{ (a.title | striptags | trim) | tojson }}{% if first_child and first_child.is_index %},"item":{{ (site_home ~ first_child.url) | tojson }}{% endif %}}{% endfor %},{"@type":"ListItem","position":{{ (anc | length) + 2 }},"name":{{ page_title | tojson }}}]}
+  </script>
+  {% endif %}
+{% endif %}

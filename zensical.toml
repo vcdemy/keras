@@ -1,0 +1,138 @@
+[project]
+site_name = "Keras教學"
+site_url = "https://www.vcdemy.com/keras"
+use_directory_urls = true
+copyright = """
+&copy; 2024~ <a href="https://www.vcdemy.com" target="_blank" rel="noopener">唯客學院</a>
+"""
+
+nav = [
+  "index.md",
+  "installation.md",
+  "models.md",
+  "training.md",
+  "preprocessing.md",
+  "cnn.md",
+  "rnn.md",
+  "transfer_learning.md",
+  "reinforcement_learning.md",
+  "advanced.md",
+]
+
+extra_css = [
+  "css/extra.css",
+]
+
+# MathJax、ABC Notes、Mermaid（含 zenuml）
+extra_javascript = [
+  "js/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+  "https://cdn.jsdelivr.net/npm/abcjs@6.0.0/dist/abcjs-basic-min.js",
+  "js/mermaid.mjs",
+  "js/extra.js",
+]
+
+[project.theme]
+# classic 保留 Material for MkDocs 外觀，與現有自訂 CSS/JS 相容
+variant = "classic"
+language = "zh-Hant"
+custom_dir = "overrides"
+favicon = "images/keras.svg"
+features = [
+  "navigation.instant",
+  # "toc.integrate",
+  "search.suggest",
+  "search.highlight",
+  "content.tabs.link",
+  "content.code.annotation",
+  "content.code.copy",
+  "navigation.indexes",
+  "navigation.footer",
+  # 不要開 navigation.expand：分類必須預設收合，點擊後只展開目前這一層。
+]
+
+[project.theme.icon]
+logo = "simple/keras"
+
+[project.extra]
+generator = false
+homepage = "https://www.vcdemy.com"
+description = "Keras 繁體中文教學：用 Python 建立與訓練深度學習神經網路，從安裝、模型架構、編譯與訓練，到評估與應用。"
+
+[project.extra.analytics]
+provider = "google"
+property = "G-6LFHHEW778"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/vcdemy"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/facebook"
+link = "https://facebook.com/vcdemy"
+
+[project.markdown_extensions]
+admonition = {}
+footnotes = {}
+tables = {}
+attr_list = {}
+md_in_html = {}
+pymdownx.inlinehilite = {}
+pymdownx.snippets = {}
+pymdownx.details = {}
+pymdownx.mark = {}
+pymdownx.critic = {}
+pymdownx.caret = {}
+pymdownx.keys = {}
+pymdownx.tilde = {}
+
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true
+# 只用 \( \) 與 \[ \] 寫公式；不把 $ 當公式分隔符，否則「US$10 … US$1,000」會整段變成數學式。
+inline_syntax = ["round"]
+block_syntax = ["square", "begin"]
+
+[project.markdown_extensions.toc]
+title = "目錄"
+
+[project.markdown_extensions.pymdownx.emoji]
+emoji_index = "zensical.extensions.emoji.twemoji"
+emoji_generator = "zensical.extensions.emoji.to_svg"
+
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+  { name = "abc", class = "language-abc", format = "pymdownx.superfences.fence_code_format" },
+]
+
+[project.plugins.search]
+separator = '[\s\u200b\-]'
+
+# 以下插件尚未有 Zensical 原生實作，需要時再另行啟用：
+# - mkdocs-jupyter
+# - markmap
+# - plotly
+
+# 社群卡片（social）：每頁自動產生專屬分享圖（assets/images/social/<頁面路徑>.png），
+# 取代過去全站共用同一張 og-vcdemy.png。font_family 必須是支援繁體中文的字型，
+# 否則標題會印成方塊；不要拿掉或換回不支援 CJK 的字型。
+[project.plugins.social]
+cards = true
+cards_layout_options = { background_color = "#2b3d63", color = "#ffffff", font_family = "Noto Sans TC" }
+
+# llms.txt／llms-full.txt：給 LLM／AI 答案引擎看的全站頁面索引與完整內容匯出，
+# markdown_description 建議與上面 [project.extra] 的 description 保持一致。
+[project.plugins.llmstxt]
+markdown_description = "Keras 繁體中文教學：用 Python 建立與訓練深度學習神經網路，從安裝、模型架構、編譯與訓練，到評估與應用。"
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+"全站頁面" = ["*.md"]
+
+# 檢查每頁 meta description 長度是否落在建議範圍（約 60～110 字），只檢查不生成，
+# 目前全站描述都通過，不必額外設定 min_length／max_length。
+[project.plugins.meta-descriptions]
+enable_checks = true

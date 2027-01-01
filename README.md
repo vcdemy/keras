@@ -106,3 +106,15 @@
 * [Attention is all you need](https://arxiv.org/pdf/1706.03762.pdf)
 * [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473)
 * [Effective Approaches to Attention-based Neural Machine Translation](https://arxiv.org/abs/1508.04025)
+
+## 網站建置
+
+教學網站 <https://www.vcdemy.com/keras/> 以 [Zensical](https://zensical.org/) 建置，需要 [uv](https://docs.astral.sh/uv/)：
+
+```bash
+uv sync
+uv run zensical serve   # 本機預覽
+uv run zensical build   # 輸出到 site/
+```
+
+推送到 `main` 後，GitHub Actions 會自動建置並佈署。

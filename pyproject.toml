@@ -1,0 +1,9 @@
+[project]
+name = "keras-docs"
+version = "0.1.0"
+description = "唯客學院 Keras教學"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "zensical>=0.1.8",
+]

@@ -1,49 +1,55 @@
-name: ci 
+name: ci
 on:
   push:
     branches:
-      - master 
+      - master
       - main
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+# build 與 deploy 分成兩個 job（GitHub 官方範本做法）：
+# 同一個 job 內上傳後立刻部署，deploy-pages 常會查不到剛上傳的 artifact。
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    # env:
-    #   VCDEMY_TOKEN: ${{ secrets.VCDEMY_TOKEN }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2  # setup-uv 只發佈完整版本號，沒有 v10 這種 major tag
         with:
-          fetch-depth: 0  # 這行很重要，確保抓取完整 Git 記錄
-      - name: Configure Git Credentials
-        run: |
-          git config user.name vcdemy
-          git config user.email vcdemy@gmail.com
-      - uses: actions/setup-python@v5
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Build site
+        run: uv run zensical build --clean
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          python-version: 3.x
-      - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV 
-      - uses: actions/cache@v4
-        with:
-          key: mkdocs-material-${{ env.cache_id }}
-          path: .cache
-          restore-keys: |
-            mkdocs-material-
-      - name: Installing required packages
-        run: |
-          pip install mkdocs-material
-          pip install pillow 
-          pip install cairosvg
-          pip install mkdocs-jupyter     # 如果需要使用 mkdocs-jupyter，則這裡需要安裝
-          pip install mkdocs-rss-plugin
-          pip install mkdocs-git-committers-plugin-2
-          pip install mkdocs-git-revision-date-localized-plugin
-      # - name: Check Secret
-      #   run: |
-      #     printf "VCDEMY_TOKEN starts with: %s*****\n" "${VCDEMY_TOKEN:0:5}"   
-      - name: Build MkDocs
-        run: |
-          mkdocs build --clean
-      - name: Deploy mkdocs to github pages
-        run: mkdocs gh-deploy --force
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

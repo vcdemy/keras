@@ -1,0 +1,31 @@
+{% include "partials/actions.html" %}
+{% if "\u003ch1" not in page.content %}
+  <h1 id="__skip">{{ page.title | d(config.site_name, true)}}</h1>
+{% endif %}
+
+{% if page and page.meta and (page.meta.date_created or page.meta.date_modified) %}
+<p class="doc-meta" aria-label="文件日期">
+  {% if page.meta.date_created %}
+  <span class="doc-meta__item">
+    <span class="twemoji" title="建立" aria-hidden="true">
+      {% include ".icons/material/calendar.svg" %}
+    </span>
+    建立 {{ page.meta.date_created }}
+  </span>
+  {% endif %}
+  {% if page.meta.date_modified %}
+  <span class="doc-meta__item">
+    <span class="twemoji" title="更新" aria-hidden="true">
+      {% include ".icons/material/update.svg" %}
+    </span>
+    更新 {{ page.meta.date_modified }}
+  </span>
+  {% endif %}
+</p>
+{% endif %}
+
+{{ page.content }}
+{% include "partials/tags.html" %}
+{% include "partials/source-file.html" %}
+{% include "partials/feedback.html" %}
+{% include "partials/comments.html" %}
